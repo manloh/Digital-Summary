@@ -1,0 +1,91 @@
+---
+extract_digital_activity_emails_optimized:
+  description: |-
+    **CRITICAL: Minimize API calls to reduce costs!**
+
+    Use a SINGLE Gmail search query to fetch all relevant emails from the last 3 days:
+
+    **Single Optimized Query:**
+    `newer_than:3d (from:empower OR from:schwab OR from:hsbc OR from:ignite OR from:robinhood OR from:wealthfront OR from:vanguard OR from:fidelity OR "cardone capital" OR from:amazon OR "amazon.com" OR "robinhood credit card" OR subject:shipping OR subject:delivery OR "the hudson" OR "princess cruises" OR hilton OR "dji mini 4 pro" OR drone OR from:linkedin OR from:facebook)`
+
+    **Instructions:**
+    1. Execute only ONE Gmail API call using the combined query above
+    2. Fetch maximum results per call (use max_results parameter)
+    3. Retrieve basic metadata only (sender, subject, date) - avoid fetching full email bodies unless absolutely necessary
+    4. Categorize results locally after fetching, don't make separate API calls per category
+    5. If email bodies are needed, batch the get_message calls efficiently
+  expected_output: Complete collection of emails from the last 3 days in a single
+    result set, with local categorization into Financial, Shopping, Logistics, and
+    Social categories. Include sender, subject, date, and message ID for each email.
+  agent: email_data_extraction_specialist
+process_email_content_cost_optimized:
+  description: "**COST OPTIMIZATION: Work with basic email metadata to minimize API
+    calls!**\n\nProcess the email metadata efficiently:\n1. Analyze email SUBJECTS
+    and SENDERS first to extract key information without fetching full bodies\n2.
+    Only fetch full email content via additional API calls if absolutely necessary
+    for the report\n3. When email bodies are needed, prioritize the most important
+    emails (financial transactions, major purchases)\n4. Extract maximum information
+    from subjects, sender names, and timestamps\n5. Create intelligent summaries based
+    on patterns in sender domains and subject lines\n6. Batch any necessary get_message
+    API calls to minimize total requests\n\n**Smart Processing Rules:**\n- Financial
+    emails: Look for amounts, account names in subjects\n- Shopping: Extract retailer
+    names, shipping/delivery keywords  \n- Logistics: Identify travel, hotel, service
+    provider names\n- Social: Focus on notification types from platforms"
+  expected_output: Efficiently processed email summaries organized by category, maximizing
+    information extracted from metadata while minimizing additional Gmail API calls.
+    Include key insights gleaned from senders, subjects, and patterns.
+  agent: content_processing_specialist
+  context:
+  - extract_digital_activity_emails_optimized
+generate_digital_activity_summary:
+  description: |-
+    Create a comprehensive Digital Activity Summary report by:
+    1. Synthesizing the processed email content into a cohesive narrative
+    2. Organizing information by category (Financial, Shopping, Logistics, Social)
+    3. Writing high-level summaries that highlight key trends and activities
+    4. Formatting the report professionally with proper HTML headers and structure
+    5. Creating a narrative-style report that flows well and provides actionable insights
+    6. Ensuring the report title and headers say "Digital Activity Summary" (not "Weekly")
+
+    The report should be executive-level quality with clear, concise HTML language that summarizes the digital footprint over the past 3 days.
+  expected_output: A comprehensive Digital Activity Summary report in HTML format
+    with professional formatting, clear category sections, and narrative-style content
+    that synthesizes the key digital activities
+  agent: content_processing_specialist
+  context:
+  - process_email_content_cost_optimized
+save_to_onedrive_and_send_email:
+  description: "Distribute the completed Digital Activity Summary report by:\n1. **FIRST:
+    Search for existing \"Digital Activity Summary\" folder** in OneDrive root directory
+    using list/search functionality\n2. **IF FOLDER EXISTS:** Use the existing folder
+    (do NOT create a new one)\n3. **IF FOLDER DOESN'T EXIST:** Only then create the
+    \"Digital Activity Summary\" directory in OneDrive root\n4. Upload the HTML report
+    to the correct \"Digital Activity Summary\" folder (existing or newly created)\n5.
+    Save the file with a timestamped name like \"Digital_Activity_Summary_YYYY-MM-DD.docx\"
+    \n6. Ensure the document is properly accessible in OneDrive\n7. Create a sharing
+    link for the OneDrive document\n8. Send the report via HTML email to manloh2016@gmail.com
+    (using is_html: true)\n9. Include a clickable link to the OneDrive document at
+    the top of the email\n10. Format the email professionally with the full HTML report
+    content\n\n**CRITICAL:** Always check for existing folders first before creating
+    new ones to avoid duplicates!"
+  expected_output: Successfully distributed Digital Activity Summary report with confirmation
+    of OneDrive upload to existing or newly created folder and HTML email delivery
+    to manloh2016@gmail.com with OneDrive access link
+  agent: microsoft_office_distribution_manager
+  context:
+  - generate_digital_activity_summary
+send_completion_push_notification:
+  description: |-
+    Send a push notification to notify about the completion of the Digital Activity Summary automation. Extract the OneDrive sharing link from the previous task's output and include it prominently in the notification body. Parse the results to get key statistics like number of emails processed and report status.
+
+    **Important:** Ensure the notification body includes:
+    1. The OneDrive report link for easy access
+    2. Key statistics from the automation run
+    3. Report completion date and status
+    4. Any relevant processing details
+  expected_output: Successfully sent push notification with title about Digital Activity
+    Summary completion, body containing OneDrive report link prominently displayed,
+    key statistics, and source identified as 'Digital Activity Summary Automation'
+  agent: push_notification_manager
+  context:
+  - save_to_onedrive_and_send_email
